@@ -1,0 +1,1285 @@
+<th:block th:replace="~{modules/page/layout :: html(content = ~{::content})}">
+<th:block th:fragment="content">
+    
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.14/dist/full.min.css" rel="stylesheet" type="text/css"/>
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <style>
+        /* ===== DESIGN TOKENS ===== */
+        :root {
+            --mono-white: oklch(100% 0 0);
+            --mono-black: oklch(0% 0 0);
+            --mono-50: oklch(98% 0 0);
+            --mono-100: oklch(95% 0 0);
+            --mono-200: oklch(88% 0 0);
+            --mono-300: oklch(75% 0 0);
+            --mono-400: oklch(62% 0 0);
+            --mono-500: oklch(50% 0 0);
+            --mono-600: oklch(38% 0 0);
+            --mono-700: oklch(25% 0 0);
+            --mono-800: oklch(15% 0 0);
+            --mono-900: oklch(8% 0 0);
+
+            --bg-primary: var(--mono-white);
+            --bg-secondary: var(--mono-50);
+            --text-primary: var(--mono-900);
+            --text-secondary: var(--mono-600);
+            --text-tertiary: var(--mono-400);
+            --border-light: var(--mono-200);
+            --border-medium: var(--mono-300);
+
+            --space-xs: 8px;
+            --space-sm: 12px;
+            --space-md: 16px;
+            --space-lg: 24px;
+            --space-xl: 32px;
+            --space-2xl: 48px;
+            --space-3xl: 64px;
+
+            --font-system: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            --font-mono: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace;
+        }
+
+        /* ===== BASE STYLES & WRAPPER ===== */
+        .minimalist-planner-wrapper {
+            font-family: var(--font-system);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            letter-spacing: -0.01em;
+            position: relative;
+            min-height: 100vh;
+        }
+
+        /* ===== BACKGROUND PATTERN ===== */
+        .minimalist-bg-dots {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-image: radial-gradient(circle, var(--mono-300) 1px, transparent 1px);
+            background-size: 24px 24px;
+            opacity: 0.4;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ===== PARTICLE EFFECTS ===== */
+        .particle-container {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            width: 3px; height: 3px;
+            background: var(--mono-800);
+            border-radius: 50%;
+            animation: float 15s infinite ease-in-out;
+            opacity: 0;
+        }
+
+        .particle:nth-child(1) { left: 10%; animation-delay: 0s; }
+        .particle:nth-child(2) { left: 25%; animation-delay: 2s; }
+        .particle:nth-child(3) { left: 40%; animation-delay: 4s; }
+        .particle:nth-child(4) { left: 55%; animation-delay: 6s; }
+        .particle:nth-child(5) { left: 70%; animation-delay: 8s; }
+        .particle:nth-child(6) { left: 85%; animation-delay: 10s; }
+        .particle:nth-child(7) { left: 15%; animation-delay: 12s; }
+        .particle:nth-child(8) { left: 90%; animation-delay: 14s; }
+
+        @keyframes float {
+            0% { transform: translateY(100vh) scale(0); opacity: 0; }
+            10% { opacity: 0.6; }
+            50% { opacity: 0.8; }
+            90% { opacity: 0.4; }
+            100% { transform: translateY(-100px) scale(1); opacity: 0; }
+        }
+
+        /* ===== MAIN CONTAINER ===== */
+        .main-container {
+            position: relative;
+            z-index: 2;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: var(--space-2xl) var(--space-xl);
+        }
+
+        /* ===== CARDS ===== */
+        .minimalist-card {
+            background: var(--bg-primary);
+            border-radius: 16px;
+            padding: var(--space-xl);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06), 0 8px 24px rgba(0, 0, 0, 0.04);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            animation: fadeInUp 0.6s ease-out backwards;
+            margin-bottom: var(--space-lg);
+        }
+
+        .minimalist-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08), 0 12px 32px rgba(0, 0, 0, 0.06);
+        }
+
+        /* ===== TYPOGRAPHY ===== */
+        .minimalist-title {
+            font-size: 1.5rem; font-weight: 600; letter-spacing: -0.02em;
+            color: var(--text-primary); margin-bottom: var(--space-lg);
+        }
+
+        .minimalist-subtitle {
+            font-size: 0.875rem; font-weight: 500; letter-spacing: 0.02em;
+            text-transform: uppercase; color: var(--text-secondary); margin-bottom: var(--space-md);
+        }
+
+        /* ===== TIMER ===== */
+        .timer-display {
+            font-family: var(--font-mono); font-size: 6rem; font-weight: 300;
+            letter-spacing: -0.03em; font-variant-numeric: tabular-nums;
+            color: var(--text-primary); text-align: center; margin: var(--space-xl) 0;
+            transition: all 0.3s ease;
+        }
+
+        .timer-display.active { animation: pulse 2s ease-in-out infinite; }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+
+        /* ===== BUTTONS ===== */
+        .btn-minimalist-primary {
+            background: var(--mono-900); color: var(--mono-white); border: none;
+            padding: var(--space-sm) var(--space-lg); border-radius: 8px;
+            font-weight: 500; font-size: 0.875rem; cursor: pointer;
+            transition: all 0.2s ease; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        .btn-minimalist-primary:hover { background: var(--mono-800); transform: translateY(-1px); box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15); }
+        .btn-minimalist-primary:active { transform: scale(0.97); }
+
+        .btn-minimalist-secondary {
+            background: transparent; color: var(--text-primary); border: 1.5px solid var(--mono-300);
+            padding: var(--space-sm) var(--space-lg); border-radius: 8px;
+            font-weight: 500; font-size: 0.875rem; cursor: pointer; transition: all 0.2s ease;
+        }
+        .btn-minimalist-secondary:hover { background: var(--mono-900); color: var(--mono-white); border-color: var(--mono-900); }
+
+        .btn-minimalist-ghost {
+            background: transparent; color: var(--text-secondary); border: none;
+            padding: var(--space-sm) var(--space-md); border-radius: 6px;
+            font-weight: 500; font-size: 0.875rem; cursor: pointer; transition: all 0.2s ease;
+        }
+        .btn-minimalist-ghost:hover { background: var(--mono-100); color: var(--text-primary); }
+
+        /* ===== INPUTS ===== */
+        .input-minimalist {
+            background: var(--mono-50); border: 1px solid transparent; border-radius: 8px;
+            padding: var(--space-sm) var(--space-md); font-size: 0.875rem;
+            color: var(--text-primary); transition: all 0.2s ease; width: 100%;
+        }
+        .input-minimalist:focus { outline: none; background: var(--bg-primary); border-color: var(--mono-400); box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.05); }
+
+        .textarea-minimalist {
+            background: var(--mono-50); border: 1px solid transparent; border-radius: 8px;
+            padding: var(--space-md); font-size: 0.875rem; color: var(--text-primary);
+            transition: all 0.2s ease; width: 100%; resize: vertical; min-height: 120px;
+            font-family: var(--font-system); line-height: 1.6;
+        }
+        .textarea-minimalist:focus { outline: none; background: var(--bg-primary); border-color: var(--mono-400); box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.05); }
+
+        /* ===== TASK ITEMS ===== */
+        .task-item {
+            background: var(--mono-50); border-radius: 10px; padding: var(--space-md);
+            margin-bottom: var(--space-sm); display: flex; align-items: center;
+            gap: var(--space-sm); transition: all 0.2s ease;
+        }
+        .task-item:hover { background: var(--mono-100); transform: translateX(4px); }
+        .task-item.completed { opacity: 0.5; }
+        .task-item.completed .task-text { text-decoration: line-through; color: var(--text-tertiary); }
+
+        .task-checkbox {
+            width: 20px; height: 20px; border: 2px solid var(--mono-400); border-radius: 4px;
+            cursor: pointer; transition: all 0.2s ease; flex-shrink: 0;
+        }
+        .task-checkbox:checked { background: var(--mono-900); border-color: var(--mono-900); }
+
+        .task-text { flex: 1; font-size: 0.875rem; color: var(--text-primary); }
+
+        /* ===== PRIORITY BADGES ===== */
+        .priority-badge { padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.03em; }
+        .priority-p0 { background: var(--mono-900); color: var(--mono-white); }
+        .priority-p1 { background: var(--mono-700); color: var(--mono-white); }
+        .priority-p2 { background: var(--mono-400); color: var(--mono-white); }
+        .priority-p3 { background: var(--mono-200); color: var(--mono-700); }
+
+        /* ===== LONG-TERM PLANS ===== */
+        .long-term-plan-item {
+            background: var(--mono-50); border-radius: 10px; padding: var(--space-md);
+            margin-bottom: var(--space-md); transition: all 0.2s ease;
+        }
+        .long-term-plan-item:hover { background: var(--mono-100); transform: translateX(4px); }
+        .long-term-plan-item.completed { opacity: 0.6; }
+        .long-term-plan-item.completed .plan-title { text-decoration: line-through; }
+
+        .plan-title { font-size: 1rem; font-weight: 600; color: var(--text-primary); }
+        .plan-description { font-size: 0.875rem; color: var(--text-secondary); margin-bottom: var(--space-sm); margin-top: var(--space-xs); }
+        .plan-progress-text { font-size: 0.875rem; font-weight: 600; color: var(--text-primary); }
+        
+        .plan-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; background: var(--mono-100); color: var(--text-secondary); border: 1px solid var(--mono-200); margin-right: 4px; }
+        .plan-category { display: inline-flex; align-items: center; gap: 4px; margin-right: var(--space-sm); }
+        
+        .plan-meta { font-size: 0.75rem; color: var(--text-secondary); margin-top: var(--space-xs); display: flex; align-items: center; }
+        
+        /* 修改了 .plan-due-date 的样式，支持 flex 对齐图标和文本 */
+        .plan-due-date { display: inline-flex; align-items: center; gap: 4px; }
+        .plan-due-date.overdue { color: #ef4444; font-weight: 600; }
+        .plan-due-date.near { color: #f59e0b; font-weight: 600; }
+
+        /* Date input styling */
+        input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1); cursor: pointer; }
+        input[type="date"]::-moz-calendar-picker-indicator { filter: invert(1); cursor: pointer; }
+
+        .progress-adjuster { display: flex; gap: var(--space-sm); align-items: center; margin-top: var(--space-sm); padding: var(--space-sm); background: var(--mono-100); border-radius: 8px; }
+        .progress-adjuster input[type="range"] { flex: 1; height: 6px; border-radius: 3px; background: var(--mono-200); outline: none; }
+        .progress-adjuster input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: var(--mono-900); cursor: pointer; }
+        .progress-adjuster input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: var(--mono-900); cursor: pointer; border: none; }
+        .progress-adjuster input[type="number"] { width: 60px; padding: 4px 8px; border: 1px solid var(--mono-300); border-radius: 4px; text-align: center; background: var(--bg-primary); }
+
+        .plan-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--space-md); margin-bottom: var(--space-lg); }
+        .plan-stat-item { background: var(--mono-50); padding: var(--space-md); border-radius: 8px; text-align: center; }
+        .plan-stat-value { font-size: 1.5rem; font-weight: 600; color: var(--text-primary); }
+        .plan-stat-label { font-size: 0.75rem; color: var(--text-secondary); margin-top: 4px; }
+
+        .category-filter { display: flex; gap: var(--space-xs); flex-wrap: wrap; margin-bottom: var(--space-md); }
+        .category-filter-btn { padding: 6px 12px; border-radius: 6px; font-size: 0.75rem; background: var(--mono-100); color: var(--text-secondary); border: 1px solid var(--mono-200); cursor: pointer; transition: all 0.2s ease; }
+        .category-filter-btn:hover { background: var(--mono-200); }
+        .category-filter-btn.active { background: var(--mono-900); color: var(--mono-white); border-color: var(--mono-900); }
+
+        .collapsible-section { margin-top: var(--space-lg); }
+        .collapsible-header { display: flex; align-items: center; gap: var(--space-xs); cursor: pointer; font-size: 0.875rem; color: var(--text-secondary); padding: var(--space-sm); border-radius: 6px; transition: all 0.2s ease; }
+        .collapsible-header:hover { background: var(--mono-50); }
+        .collapsible-icon { transition: transform 0.2s ease; }
+        .collapsible-icon.expanded { transform: rotate(90deg); }
+        .collapsible-content { margin-top: var(--space-sm); }
+
+        /* ===== CUSTOM MODAL ===== */
+        .custom-modal { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.5); display: flex; align-items: center; justify-content: center; z-index: 1000; }
+        .custom-modal.hidden { display: none; }
+        .custom-modal-content { background: var(--bg-primary); border-radius: 12px; padding: var(--space-lg); max-width: 500px; width: 90%; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3); }
+        .custom-modal-title { font-size: 1.25rem; font-weight: 600; margin-bottom: var(--space-md); color: var(--text-primary); }
+        .custom-modal-body { margin-bottom: var(--space-lg); color: var(--text-secondary); }
+        .custom-modal-actions { display: flex; gap: var(--space-sm); justify-content: flex-end; }
+
+        /* ===== PROGRESS BAR ===== */
+        .progress-container { width: 100%; height: 8px; background: var(--mono-100); border-radius: 999px; overflow: hidden; margin-top: var(--space-md); cursor: pointer; position: relative; }
+        .progress-container:hover { background: var(--mono-200); }
+        .progress-container.dragging { cursor: grabbing; }
+        .progress-bar { height: 100%; background: linear-gradient(90deg, var(--mono-700), var(--mono-900)); border-radius: 999px; transition: width 0.3s ease; position: relative; overflow: hidden; pointer-events: none; }
+        .progress-bar::after { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent); animation: shimmer 2s infinite; }
+        @keyframes shimmer { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+
+        /* ===== HEATMAP (GITHUB STYLE) ===== */
+        .heatmap-container { margin-top: var(--space-md); overflow-x: auto; padding-bottom: 10px; }
+        .github-heatmap { display: flex; flex-direction: column; gap: 8px; min-width: max-content; }
+        
+        .heatmap-months { position: relative; display: block; margin-left: 32px; height: 20px; font-size: 0.75rem; color: var(--text-secondary); }
+        
+        .heatmap-body { display: flex; gap: 8px; justify-content: flex-start; }
+        .heatmap-days { display: flex; flex-direction: column; justify-content: space-around; font-size: 0.75rem; color: var(--text-secondary); width: 24px; padding-top: 2px; }
+        .heatmap-grid { display: flex; gap: 4px; padding-bottom: 8px; }
+        .heatmap-week { display: flex; flex-direction: column; gap: 4px; }
+        
+        .heatmap-cell {
+            width: 15px; height: 15px; background: var(--mono-100); border-radius: 2px;
+            border: 1px solid var(--mono-200); transition: all 0.2s ease; cursor: pointer;
+        }
+        .heatmap-cell:hover { transform: scale(1.5); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15); z-index: 10; position: relative; }
+        .heatmap-cell.intensity-1 { background: var(--mono-200); }
+        .heatmap-cell.intensity-2 { background: var(--mono-400); }
+        .heatmap-cell.intensity-3 { background: var(--mono-600); }
+        .heatmap-cell.intensity-4 { background: var(--mono-800); }
+
+        /* ===== ANIMATIONS ===== */
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .minimalist-card:nth-child(1) { animation-delay: 0s; }
+        .minimalist-card:nth-child(2) { animation-delay: 0.1s; }
+        .minimalist-card:nth-child(3) { animation-delay: 0.2s; }
+        .minimalist-card:nth-child(4) { animation-delay: 0.3s; }
+        .minimalist-card:nth-child(5) { animation-delay: 0.4s; }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 640px) {
+            .main-container { padding: var(--space-lg) var(--space-md); }
+            .timer-display { font-size: 4rem; }
+            .minimalist-card { padding: var(--space-lg); }
+            .task-item { padding: var(--space-sm); }
+            .heatmap-cell { width: 10px; height: 10px; }
+            .heatmap-week { gap: 3px; }
+            .heatmap-grid { gap: 3px; }
+            #timerSettings .flex { flex-direction: column; }
+        }
+        @media (min-width: 641px) and (max-width: 1024px) {
+            .timer-display { font-size: 5rem; }
+        }
+        /* ===== 增强 READONLY 状态样式 ===== */
+        .textarea-minimalist[readonly] {
+            background: transparent;
+            border-color: transparent;
+            resize: none;
+            cursor: default;
+            padding-left: 0;
+            padding-right: 0;
+        }
+        .textarea-minimalist[readonly]:focus {
+            box-shadow: none;
+            border-color: transparent;
+        }
+    </style>
+
+    
+    <div class="minimalist-planner-wrapper">
+        <div class="minimalist-bg-dots"></div>
+
+        <div class="particle-container">
+            <div class="particle"></div><div class="particle"></div><div class="particle"></div><div class="particle"></div>
+            <div class="particle"></div><div class="particle"></div><div class="particle"></div><div class="particle"></div>
+        </div>
+        
+        <div class="main-container">
+            <div class="flex justify-between items-start mb-12">
+                <div class="text-left">
+                    <h1 style="font-size: 3.5rem; font-weight: 300; letter-spacing: -0.03em; margin-bottom: 8px;">Planner</h1>
+                    <p style="color: var(--text-secondary); font-size: 1rem;">Focus. Achieve. Reflect.</p>
+                </div>
+                
+                <button class="btn-minimalist-ghost mt-4 flex items-center gap-2" onclick="handleLogout()" style="font-size: 0.875rem; color: var(--text-secondary);">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                        <polyline points="16 17 21 12 16 7"></polyline>
+                        <line x1="21" y1="12" x2="9" y2="12"></line>
+                    </svg>
+                    登出
+                </button>
+            </div>
+
+            <div class="minimalist-card">
+                <h2 class="minimalist-title">Pomodoro Timer</h2>
+                <div class="timer-display" id="timerDisplay">25:00</div>
+                <div class="flex justify-center gap-4 flex-wrap">
+                    <button class="btn-minimalist-primary" id="startBtn">Start</button>
+                    <button class="btn-minimalist-secondary" id="pauseBtn">Pause</button>
+                    <button class="btn-minimalist-ghost" id="resetBtn">Reset</button>
+                </div>
+                <div class="mt-6 text-center">
+                    <span class="minimalist-subtitle" id="timerMode">Work Mode</span>
+                </div>
+
+                <div class="mt-6">
+                    <button class="btn-minimalist-ghost w-full flex items-center justify-center gap-2" id="settingsToggle">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="3"></circle>
+                            <path d="M12 1v6m0 6v6m9-9h-6m-6 0H3m15.364 6.364l-4.243-4.243m-6.364 0l-4.243 4.243m12.728 0l-4.243-4.243m-6.364 0L4.636 19.364"></path>
+                        </svg>
+                        Settings
+                    </button>
+                    <div id="timerSettings" class="mt-4 hidden">
+                        <div class="flex gap-4 flex-wrap">
+                            <div class="flex-1" style="min-width: 150px;">
+                                <label class="block text-sm mb-2" style="color: var(--text-secondary);">Work Duration (min)</label>
+                                <input type="number" id="workDurationInput" class="input-minimalist" min="1" max="120" value="25">
+                            </div>
+                            <div class="flex-1" style="min-width: 150px;">
+                                <label class="block text-sm mb-2" style="color: var(--text-secondary);">Break Duration (min)</label>
+                                <input type="number" id="breakDurationInput" class="input-minimalist" min="1" max="60" value="5">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="minimalist-card">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="minimalist-title">Long-term Plans</h2>
+                    <button class="btn-minimalist-primary" id="addLongTermPlanBtn">+ 新建计划</button>
+                </div>
+
+                <div id="longTermPlanInputArea" class="hidden mb-6">
+                    <input type="text" id="longTermPlanInput" class="input-minimalist mb-2" placeholder="计划标题（必填）">
+                    <textarea id="longTermPlanDesc" class="input-minimalist mb-2" placeholder="描述（可选）" rows="2" style="resize: vertical;"></textarea>
+                    <div class="flex gap-2 mb-2 flex-wrap">
+                        <select id="longTermPlanCategory" class="input-minimalist" style="width: auto;">
+                            <option value="study">学习</option>
+                            <option value="work">工作</option>
+                            <option value="life">生活</option>
+                            <option value="other">其他</option>
+                        </select>
+                        <input type="date" id="longTermPlanDueDate" class="input-minimalist" style="width: auto;" placeholder="截止日期（可选）">
+                    </div>
+                    <div class="flex gap-2">
+                        <button class="btn-minimalist-primary" id="createPlanBtn">创建</button>
+                        <button class="btn-minimalist-ghost" id="cancelAddPlanBtn">取消</button>
+                    </div>
+                </div>
+
+                <div class="plan-stats mb-6" id="planStats">
+                    <div class="plan-stat-item">
+                        <div class="plan-stat-value" id="statTotalPlans">0</div>
+                        <div class="plan-stat-label">总计划</div>
+                    </div>
+                    <div class="plan-stat-item">
+                        <div class="plan-stat-value" id="statActivePlans">0</div>
+                        <div class="plan-stat-label">活跃</div>
+                    </div>
+                    <div class="plan-stat-item">
+                        <div class="plan-stat-value" id="statCompletedPlans">0</div>
+                        <div class="plan-stat-label">已完成</div>
+                    </div>
+                    <div class="plan-stat-item">
+                        <div class="plan-stat-value" id="statCompletionRate">0%</div>
+                        <div class="plan-stat-label">完成率</div>
+                    </div>
+                </div>
+
+                <div class="category-filter mb-4">
+                    <button class="category-filter-btn active" data-category="all">全部</button>
+                    <button class="category-filter-btn" data-category="study">学习</button>
+                    <button class="category-filter-btn" data-category="work">工作</button>
+                    <button class="category-filter-btn" data-category="life">生活</button>
+                    <button class="category-filter-btn" data-category="other">其他</button>
+                </div>
+
+                <div class="mb-6">
+                    <div id="activePlansContainer"></div>
+                </div>
+
+                <div class="collapsible-section">
+                    <div class="collapsible-header" id="toggleCompletedPlans">
+                        <span class="collapsible-icon" id="completedPlansToggleIcon">▶</span>
+                        <span>已完成计划 (<span id="completedPlansCount">0</span>)</span>
+                    </div>
+                    <div class="collapsible-content hidden" id="completedPlansContainer"></div>
+                </div>
+
+                <div class="collapsible-section">
+                    <div class="collapsible-header" id="toggleArchivedPlans">
+                        <span class="collapsible-icon" id="archivedPlansToggleIcon">▶</span>
+                        <span>已归档计划 (<span id="archivedPlansCount">0</span>)</span>
+                    </div>
+                    <div class="collapsible-content hidden" id="archivedPlansContainer"></div>
+                </div>
+            </div>
+
+            <div class="minimalist-card">
+                <h2 class="minimalist-title">Today's Tasks</h2>
+
+                <div class="flex gap-2 mb-6 flex-wrap">
+                    <input type="text" id="taskInput" class="input-minimalist flex-1" placeholder="Add a new task..." style="min-width: 200px;">
+                    <select id="prioritySelect" class="input-minimalist" style="width: auto;">
+                        <option value="p0">P0</option>
+                        <option value="p1">P1</option>
+                        <option value="p2" selected>P2</option>
+                        <option value="p3">P3</option>
+                    </select>
+                    <select id="longTermPlanSelect" class="input-minimalist" style="width: auto;">
+                        <option value="">无关联</option>
+                    </select>
+                    <button class="btn-minimalist-primary" id="addTaskBtn">Add Task</button>
+                </div>
+
+                <div id="taskList"></div>
+
+                <div class="mt-6">
+                    <div class="flex justify-between text-sm mb-2">
+                        <span style="color: var(--text-secondary);">Progress</span>
+                        <span style="color: var(--text-primary); font-weight: 600;" id="progressText">0%</span>
+                    </div>
+                    <div class="progress-container">
+                        <div class="progress-bar" id="progressBar" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="minimalist-card mb-8">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="minimalist-title" style="margin-bottom: 0;">Reflection</h2>
+                    <div class="flex gap-2">
+                        <button class="btn-minimalist-secondary" style="padding: 4px 12px;" id="editReflectionBtn">编辑</button>
+                        <button class="btn-minimalist-primary hidden" style="padding: 4px 12px;" id="saveReflectionBtn">保存</button>
+                    </div>
+                </div>
+                <textarea id="reflectionText" class="textarea-minimalist" placeholder="今天过得怎么样？学到了什么？(点击右上角编辑)" readonly></textarea>
+            </div>
+
+            <div class="minimalist-card">
+                <h2 class="minimalist-title">Activity Heatmap</h2>
+                <p style="color: var(--text-secondary); font-size: 0.875rem; margin-bottom: var(--space-md);">Task productivity in 2026</p>
+                <div class="heatmap-container" id="heatmapContainer"></div>
+            </div>
+
+            <div class="minimalist-card">
+                <h2 class="minimalist-title">Daily Focus Time</h2>
+                <p style="color: var(--text-secondary); font-size: 0.875rem; margin-bottom: var(--space-md);">Cumulative Pomodoro hours per day in 2026</p>
+                <div style="display: flex; gap: 16px; margin-bottom: 16px; font-size: 0.75rem; color: var(--text-secondary); align-items: center;">
+                    <span>Less</span>
+                    <div style="display: flex; gap: 4px;">
+                        <div class="heatmap-cell" style="width: 15px; height: 15px;"></div>
+                        <div class="heatmap-cell intensity-1" style="width: 15px; height: 15px;"></div>
+                        <div class="heatmap-cell intensity-2" style="width: 15px; height: 15px;"></div>
+                        <div class="heatmap-cell intensity-3" style="width: 15px; height: 15px;"></div>
+                        <div class="heatmap-cell intensity-4" style="width: 15px; height: 15px;"></div>
+                    </div>
+                    <span>More (0h, &lt;2h, &lt;4h, &lt;6h, 6h+)</span>
+                </div>
+                <div class="heatmap-container" id="focusHeatmapContainer"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="customModal" class="custom-modal hidden">
+        <div class="custom-modal-content">
+            <div class="custom-modal-title" id="modalTitle">确认</div>
+            <div class="custom-modal-body" id="modalBody">确定要执行此操作吗？</div>
+            <div class="custom-modal-actions">
+                <button class="btn-minimalist-ghost" id="modalCancelBtn">取消</button>
+                <button class="btn-minimalist-primary" id="modalConfirmBtn">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="editPlanModal" class="custom-modal hidden">
+        <div class="custom-modal-content">
+            <div class="custom-modal-title">编辑计划</div>
+            <div class="custom-modal-body">
+                <input type="text" id="editPlanTitle" class="input-minimalist mb-2" placeholder="计划标题（必填）">
+                <textarea id="editPlanDesc" class="input-minimalist mb-2" placeholder="描述（可选）" rows="2" style="resize: vertical;"></textarea>
+                <div class="flex gap-2 mb-2 flex-wrap">
+                    <select id="editPlanCategory" class="input-minimalist" style="width: auto;">
+                        <option value="study">学习</option>
+                        <option value="work">工作</option>
+                        <option value="life">生活</option>
+                        <option value="other">其他</option>
+                    </select>
+                    <input type="date" id="editPlanDueDate" class="input-minimalist" style="width: auto;">
+                </div>
+            </div>
+            <div class="custom-modal-actions">
+                <button class="btn-minimalist-ghost" id="editModalCancelBtn">取消</button>
+                <button class="btn-minimalist-primary" id="editModalSaveBtn">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 0. 路由守卫：检查是否已登录
+        // ==========================================
+        if (!localStorage.getItem('jwt_token')) {
+            // 如果没有 Token，直接踢回登录页
+            window.location.href = 'page_login.html';
+        }
+        // ==========================================
+        // 1. 核心基建：API 请求封装
+        // ==========================================
+        const BASE_URL = 'http://localhost:8080'; // ⚠️ 注意：根据你的 Spring Boot 端口和统一前缀(如有)修改
+
+        async function apiCall(endpoint, method = 'GET', data = null) {
+            const token = localStorage.getItem('jwt_token');
+            const headers = { 'Content-Type': 'application/json' };
+            if (token) headers['Authorization'] = `Bearer ${token}`;
+
+            const options = { method, headers };
+            if (data && (method === 'POST' || method === 'PUT')) {
+                options.body = JSON.stringify(data);
+            }
+
+            try {
+                const response = await fetch(`${BASE_URL}${endpoint}`, options);
+                
+                if (response.status === 401) {
+                    showModal('未授权', '未授权或登录已过期，请重新登录！\n(测试阶段请在控制台执行 localStorage.setItem("jwt_token", "你的token"))');
+                    return null;
+                }
+
+                const result = await response.json();
+                
+                // 接口文档定义成功状态码为 0 或 200
+                if (result.code !== 0 && result.code !== 200) {
+                    console.error('业务报错:', result.message);
+                    showModal('错误', result.message || '操作失败');
+                    return null;
+                }
+
+                // 如果后端成功响应，但 data 是 null 或 undefined（比如删除操作），强行返回 true 代表“操作成功”
+                return result.data == null ? true : result.data;
+            } catch (error) {
+                console.error('网络请求失败:', error);
+                showModal('连接失败', '服务器连接失败，请检查后端是否启动。');
+                return null;
+            }
+        }
+
+        // 获取今天的日期 YYYY-MM-DD
+        const getTodayStr = () => {
+            const now = new Date();
+            
+            // 💡 核心逻辑：设置“逻辑日”的分界线。
+            // 这里我们减去 4 个小时。意味着直到凌晨 4:00 之前，系统都会认为还是“昨天”。
+            now.setHours(now.getHours() - 4);
+            
+            // 手动拼装本地时间（严禁使用 toISOString，避免时区漂移导致日期错乱）
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            
+            return `${year}-${month}-${day}`;
+        };
+
+        // ==========================================
+        // 2. 通用组件：全局 Modal 对话框
+        // ==========================================
+        let modalCallback = null;
+
+        function showModal(title, message, onConfirm) {
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalBody').textContent = message;
+            const cancelBtn = document.getElementById('modalCancelBtn');
+
+            // 如果有回调函数，显示取消按钮（确认对话框）；否则隐藏（提示对话框）
+            if (onConfirm) {
+                cancelBtn.style.display = 'inline-block';
+                modalCallback = onConfirm;
+            } else {
+                cancelBtn.style.display = 'none';
+                modalCallback = null;
+            }
+
+            document.getElementById('customModal').classList.remove('hidden');
+        }
+
+        function hideModal() {
+            document.getElementById('customModal').classList.add('hidden');
+            modalCallback = null;
+        }
+
+        document.getElementById('modalConfirmBtn').addEventListener('click', () => {
+            if (modalCallback) modalCallback();
+            hideModal();
+        });
+        document.getElementById('modalCancelBtn').addEventListener('click', hideModal);
+        document.getElementById('customModal').addEventListener('click', (e) => {
+            if (e.target.id === 'customModal') hideModal();
+        });
+
+        // ==========================================
+        // 3. 长期计划模块 (Long-term Plans)
+        // ==========================================
+        let longTermPlans = [];
+        let currentCategoryFilter = 'all';
+
+        const categoryIcons = { 
+            study: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"></path></svg>', 
+            work: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="7" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>', 
+            life: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 1 1 0 8h-1"></path><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"></path><line x1="6" x2="6" y1="2" y2="4"></line><line x1="10" x2="10" y1="2" y2="4"></line><line x1="14" x2="14" y1="2" y2="4"></line></svg>',
+            other: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"></path></svg>'
+        };
+
+        const alertIcons = {
+            overdue: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>',
+            near: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>',
+            normal: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>'
+        };
+
+        function getCategoryIcon(category) { return categoryIcons[category] || categoryIcons['other']; }
+        function getCategoryName(category) { return { study: '学习', work: '工作', life: '生活', other: '其他' }[category] || category; }
+
+        function getDaysRemaining(dueDate) {
+            if (!dueDate) return null;
+            const today = new Date(); today.setHours(0, 0, 0, 0);
+            const due = new Date(dueDate); due.setHours(0, 0, 0, 0);
+            return Math.ceil((due - today) / (1000 * 60 * 60 * 24));
+        }
+
+        function renderDueDate(dueDate) {
+            if (!dueDate) return '';
+            const daysRemaining = getDaysRemaining(dueDate);
+            if (daysRemaining === null) return '';
+
+            let className = '', icon = alertIcons.normal, text = `剩余 ${daysRemaining} 天`;
+            if (daysRemaining < 0) { className = 'overdue'; icon = alertIcons.overdue; text = `逾期 ${Math.abs(daysRemaining)} 天`; } 
+            else if (daysRemaining <= 3) { className = 'near'; icon = alertIcons.near; }
+            return `<span class="plan-due-date ${className}">${icon} ${text}</span>`;
+        }
+
+        // [API 接入] 获取计划列表
+        async function loadPlans() {
+            const data = await apiCall(currentCategoryFilter === 'all' ? '/plan' : `/plan?category=${currentCategoryFilter}`);
+            if (data) {
+                longTermPlans = data;
+                renderLongTermPlansDOM();
+                updateLongTermPlanSelect();
+            }
+        }
+
+        // [API 接入] 新建计划
+        async function addLongTermPlan() {
+            const title = document.getElementById('longTermPlanInput').value.trim();
+            if (!title) return showModal('提示', '请输入计划标题', () => {});
+
+            const dto = {
+                title: title,
+                description: document.getElementById('longTermPlanDesc').value.trim(),
+                category: document.getElementById('longTermPlanCategory').value,
+                dueDate: document.getElementById('longTermPlanDueDate').value || null
+            };
+
+            const result = await apiCall('/plan', 'POST', dto);
+            if (result) {
+                document.getElementById('longTermPlanInput').value = '';
+                document.getElementById('longTermPlanDesc').value = '';
+                document.getElementById('longTermPlanDueDate').value = '';
+                document.getElementById('longTermPlanInputArea').classList.add('hidden');
+                loadPlans(); // 重新加载
+            }
+        }
+
+        // [API 接入] 调整进度
+        async function updateProgress(planId, newProgress) {
+            newProgress = Math.max(0, Math.min(100, parseInt(newProgress)));
+            const result = await apiCall(`/plan/${planId}/progress?progress=${newProgress}`, 'PUT');
+            if (result !== null) loadPlans(); 
+        }
+
+        // [API 接入] 调整状态 (完成、恢复、归档)
+        async function changePlanStatus(planId, statusStr) {
+            const result = await apiCall(`/plan/${planId}/status?status=${statusStr}`, 'PUT');
+            if (result !== null) loadPlans();
+        }
+
+        // [API 接入] 删除计划
+        async function deleteLongTermPlan(planId) {
+            showModal('删除计划', '确定要彻底删除此计划吗？关联的任务将变为无归属。', async () => {
+                const result = await apiCall(`/plan/${planId}`, 'DELETE');
+                if (result !== null) {
+                    loadPlans();
+                    loadTasks(); // 刷新任务列表，同步断开的关联
+                }
+            });
+        }
+
+        // [API 接入] 编辑保存
+        async function saveEditedPlan(planId) {
+            const newTitle = document.getElementById('editPlanTitle').value.trim();
+            if (!newTitle) return showModal('提示', '请输入计划标题', () => {});
+
+            const dto = {
+                title: newTitle,
+                description: document.getElementById('editPlanDesc').value.trim(),
+                category: document.getElementById('editPlanCategory').value,
+                dueDate: document.getElementById('editPlanDueDate').value || null
+            };
+
+            const result = await apiCall(`/plan/${planId}`, 'PUT', dto);
+            if (result) {
+                document.getElementById('editPlanModal').classList.add('hidden');
+                loadPlans();
+            }
+        }
+
+        function editPlanModalOpen(planId) {
+            const plan = longTermPlans.find(p => p.id == planId);
+            if (!plan) return;
+
+            document.getElementById('editPlanTitle').value = plan.title;
+            document.getElementById('editPlanDesc').value = plan.description || '';
+            document.getElementById('editPlanCategory').value = plan.category;
+            document.getElementById('editPlanDueDate').value = plan.dueDate ? plan.dueDate.split('T')[0] : '';
+            document.getElementById('editPlanModal').classList.remove('hidden');
+
+            const saveBtn = document.getElementById('editModalSaveBtn');
+            const newSaveBtn = saveBtn.cloneNode(true);
+            saveBtn.parentNode.replaceChild(newSaveBtn, saveBtn);
+            newSaveBtn.addEventListener('click', () => saveEditedPlan(planId));
+        }
+
+        // --- 拖拽进度条逻辑保持不变 ---
+        function setupProgressBarDrag(planElement, planId) {
+            const progressContainer = planElement.querySelector('.progress-container');
+            if (!progressContainer) return;
+            let isDragging = false;
+            const updateProgressFromEvent = (e) => {
+                const rect = progressContainer.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const percentage = Math.max(0, Math.min(100, Math.round((x / rect.width) * 100)));
+                progressContainer.querySelector('.progress-bar').style.width = percentage + '%';
+                const progressText = planElement.querySelector('.plan-progress-text');
+                if (progressText) progressText.textContent = percentage + '%';
+                return percentage;
+            };
+            progressContainer.addEventListener('mousedown', (e) => {
+                isDragging = true; progressContainer.classList.add('dragging'); updateProgressFromEvent(e);
+            });
+            document.addEventListener('mousemove', (e) => { if (isDragging) updateProgressFromEvent(e); });
+            document.addEventListener('mouseup', (e) => {
+                if (!isDragging) return;
+                isDragging = false; progressContainer.classList.remove('dragging');
+                const finalPercentage = updateProgressFromEvent(e);
+                updateProgress(planId, finalPercentage); // 调用后端 API
+            });
+        }
+
+        function renderPlanItem(plan, showArchiveBtn = false) {
+            const planItem = document.createElement('div');
+            // 注意：后端的 status 可能是 "active", "completed", "archived" 等
+            planItem.className = `long-term-plan-item ${plan.status === 'completed' || plan.status === '已完成' ? 'completed' : ''}`;
+            planItem.setAttribute('data-plan-id', plan.id);
+
+            const metaHtml = `
+                <div class="plan-meta">
+                    <span class="plan-category">${getCategoryIcon(plan.category)} ${getCategoryName(plan.category)}</span>
+                    ${renderDueDate(plan.dueDate)}
+                    ${plan.completedAt ? `<span style="margin-left: 8px;">完成于 ${plan.completedAt.split('T')[0]}</span>` : ''}
+                </div>
+            `;
+
+            // 判断活跃状态 (适配中文或英文)
+            const isActive = plan.status === 'active' || plan.status === '进行中';
+            const isCompleted = plan.status === 'completed' || plan.status === '已完成';
+            const isArchived = plan.status === 'archived' || plan.status === '已归档';
+
+            planItem.innerHTML = `
+                <div class="flex justify-between items-center mb-2">
+                    <h3 class="plan-title">${plan.title}</h3>
+                    <span class="plan-progress-text">${plan.progress}%</span>
+                </div>
+                ${plan.description ? `<p class="plan-description">${plan.description}</p>` : ''}
+                ${metaHtml}
+                <div class="progress-container mb-3" title="点击或拖动调整进度">
+                    <div class="progress-bar" style="width: ${plan.progress}%"></div>
+                </div>
+                <div class="flex gap-2 flex-wrap">
+                    ${isActive ? `
+                        <button class="btn-minimalist-ghost" onclick="editPlanModalOpen('${plan.id}')">编辑</button>
+                        <button class="btn-minimalist-ghost" onclick="changePlanStatus('${plan.id}', 'completed')">完成</button>
+                    ` : ''}
+                    ${isCompleted && showArchiveBtn ? `
+                        <button class="btn-minimalist-ghost" onclick="changePlanStatus('${plan.id}', 'active')">恢复</button>
+                        <button class="btn-minimalist-ghost" onclick="changePlanStatus('${plan.id}', 'archived')">归档</button>
+                    ` : ''}
+                    ${isArchived ? `
+                        <button class="btn-minimalist-ghost" onclick="changePlanStatus('${plan.id}', 'active')">恢复</button>
+                    ` : ''}
+                    <button class="btn-minimalist-ghost" onclick="deleteLongTermPlan('${plan.id}')">删除</button>
+                </div>
+            `;
+            if (isActive) setTimeout(() => setupProgressBarDrag(planItem, plan.id), 0);
+            return planItem;
+        }
+
+        function renderLongTermPlansDOM() {
+            const activePlans = longTermPlans.filter(p => p.status === 'active' || p.status === '进行中');
+            const completedPlans = longTermPlans.filter(p => p.status === 'completed' || p.status === '已完成');
+            const archivedPlans = longTermPlans.filter(p => p.status === 'archived' || p.status === '已归档');
+
+            const containers = {
+                active: document.getElementById('activePlansContainer'),
+                completed: document.getElementById('completedPlansContainer'),
+                archived: document.getElementById('archivedPlansContainer')
+            };
+
+            containers.active.innerHTML = activePlans.length ? '' : '<p style="color: var(--text-secondary); font-size: 0.875rem;">暂无活跃计划</p>';
+            activePlans.forEach(p => containers.active.appendChild(renderPlanItem(p)));
+
+            containers.completed.innerHTML = '';
+            completedPlans.forEach(p => containers.completed.appendChild(renderPlanItem(p, true)));
+            
+            containers.archived.innerHTML = '';
+            archivedPlans.forEach(p => containers.archived.appendChild(renderPlanItem(p)));
+
+            document.getElementById('completedPlansCount').textContent = completedPlans.length;
+            document.getElementById('archivedPlansCount').textContent = archivedPlans.length;
+
+            // 更新顶部统计数据
+            const totalPlans = activePlans.length + completedPlans.length;
+            const completionRate = totalPlans > 0 ? Math.round((completedPlans.length / totalPlans) * 100) : 0;
+            document.getElementById('statTotalPlans').textContent = totalPlans;
+            document.getElementById('statActivePlans').textContent = activePlans.length;
+            document.getElementById('statCompletedPlans').textContent = completedPlans.length;
+            document.getElementById('statCompletionRate').textContent = completionRate + '%';
+        }
+
+        function updateLongTermPlanSelect() {
+            const select = document.getElementById('longTermPlanSelect');
+            const activePlans = longTermPlans.filter(p => p.status === 'active' || p.status === '进行中');
+            select.innerHTML = '<option value="">无关联</option>';
+            activePlans.forEach(plan => {
+                const option = document.createElement('option');
+                option.value = plan.id;
+                option.textContent = `[${getCategoryName(plan.category)}] ${plan.title}`;
+                select.appendChild(option);
+            });
+        }
+
+        // DOM 事件绑定 (计划模块)
+        document.getElementById('addLongTermPlanBtn').addEventListener('click', () => {
+            const inputArea = document.getElementById('longTermPlanInputArea');
+            inputArea.classList.toggle('hidden');
+            if (!inputArea.classList.contains('hidden')) {
+                document.getElementById('longTermPlanDueDate').value = getTodayStr();
+            }
+        });
+        document.getElementById('createPlanBtn').addEventListener('click', addLongTermPlan);
+        document.getElementById('cancelAddPlanBtn').addEventListener('click', () => {
+            document.getElementById('longTermPlanInputArea').classList.add('hidden');
+        });
+
+        document.querySelectorAll('.category-filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.category-filter-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentCategoryFilter = btn.getAttribute('data-category');
+                loadPlans(); // 触发重新查询
+            });
+        });
+
+        ['Completed', 'Archived'].forEach(type => {
+            document.getElementById(`toggle${type}Plans`).addEventListener('click', () => {
+                document.getElementById(`${type.toLowerCase()}PlansContainer`).classList.toggle('hidden');
+                document.getElementById(`${type.toLowerCase()}PlansToggleIcon`).classList.toggle('expanded');
+            });
+        });
+
+        document.getElementById('editModalCancelBtn').addEventListener('click', () => {
+            document.getElementById('editPlanModal').classList.add('hidden');
+        });
+
+
+        // ==========================================
+        // 4. 每日任务模块 (Daily Tasks)
+        // ==========================================
+        let tasks = [];
+
+        // [API 接入] 获取今日任务
+        async function loadTasks() {
+            const data = await apiCall(`/task?date=${getTodayStr()}`);
+            if (data) {
+                tasks = data;
+                renderTasksDOM();
+            }
+        }
+
+        // [API 接入] 添加任务
+        async function addTask() {
+            const text = document.getElementById('taskInput').value.trim();
+            if (!text) return;
+
+            const dto = {
+                content: text,
+                priority: document.getElementById('prioritySelect').value,
+                recordDate: getTodayStr(),
+                planId: document.getElementById('longTermPlanSelect').value || null // 转换为空
+            };
+
+            const result = await apiCall('/task', 'POST', dto);
+            if (result) {
+                document.getElementById('taskInput').value = '';
+                loadTasks();
+            }
+        }
+
+        // [API 接入] 切换任务完成状态
+        async function toggleTask(taskId) {
+            const result = await apiCall(`/task/${taskId}/toggle`, 'PUT');
+            if (result !== null) {
+                loadTasks();     // 重新加载任务更新视图
+                loadHeatmaps();  // 状态变化可能影响打卡热力图，刷新它
+            }
+        }
+
+        // [API 接入] 删除任务
+        async function deleteTask(taskId) {
+            const result = await apiCall(`/task/${taskId}`, 'DELETE');
+            if (result !== null) loadTasks();
+        }
+
+        function renderTasksDOM() {
+            const taskList = document.getElementById('taskList');
+            taskList.innerHTML = '';
+            
+            tasks.forEach(task => {
+                const taskItem = document.createElement('div');
+                const isCompleted = task.isCompleted === 1 || task.isCompleted === true;
+                taskItem.className = `task-item ${isCompleted ? 'completed' : ''}`;
+
+                let planBadge = '';
+                if (task.planId && longTermPlans) {
+                    const plan = longTermPlans.find(p => p.id == task.planId);
+                    if (plan) planBadge = `<span class="plan-badge">${getCategoryIcon(plan.category)} ${plan.title}</span>`;
+                }
+
+                // 💡 重点防御：如果后端没传 priority，默认给个 'P2' 兜底，防止 JS 崩溃
+                const safePriority = task.priority ? task.priority : 'P2';
+
+                taskItem.innerHTML = `
+                    <input type="checkbox" class="task-checkbox" ${isCompleted ? 'checked' : ''} onchange="toggleTask('${task.id}')">
+                    <span class="task-text">${task.content}</span>
+                    ${planBadge}
+                    <span class="priority-badge priority-${safePriority.toLowerCase()}">${safePriority.toUpperCase()}</span>
+                    <button class="btn-minimalist-ghost" onclick="deleteTask('${task.id}')" style="padding: 4px 8px;">Delete</button>
+                `;
+                taskList.appendChild(taskItem);
+            });
+
+            // 更新进度条
+            const completedCount = tasks.filter(t => t.isCompleted === 1 || t.isCompleted === true).length;
+            const percentage = tasks.length > 0 ? Math.round((completedCount / tasks.length) * 100) : 0;
+            document.getElementById('progressBar').style.width = percentage + '%';
+            document.getElementById('progressText').textContent = percentage + '%';
+        }
+
+        document.getElementById('addTaskBtn').addEventListener('click', addTask);
+        document.getElementById('taskInput').addEventListener('keypress', (e) => { if (e.key === 'Enter') addTask(); });
+
+
+        // ==========================================
+        // 5. 每日复盘模块 (Reflection)
+        // ==========================================
+        const reflectionText = document.getElementById('reflectionText');
+        const editReflectionBtn = document.getElementById('editReflectionBtn');
+        const saveReflectionBtn = document.getElementById('saveReflectionBtn');
+
+        // [API 接入] 获取今日复盘
+        async function loadReflection() {
+            const data = await apiCall(`/reflection/${getTodayStr()}`);
+            if (data && data.reflectionText) {
+                reflectionText.value = data.reflectionText;
+            } else {
+                reflectionText.value = ''; // 没有数据时清空
+            }
+        }
+
+        // [交互逻辑] 点击“编辑”按钮
+        editReflectionBtn.addEventListener('click', () => {
+            reflectionText.removeAttribute('readonly'); // 移除只读限制
+            reflectionText.focus(); // 自动聚焦光标
+            
+            // 按钮状态切换
+            editReflectionBtn.classList.add('hidden');
+            saveReflectionBtn.classList.remove('hidden');
+        });
+
+        // [API 接入] 点击“保存”按钮
+        saveReflectionBtn.addEventListener('click', async () => {
+            const text = reflectionText.value.trim();
+            
+            // 调用后端保存接口
+            const result = await apiCall('/reflection', 'POST', {
+                recordDate: getTodayStr(),
+                reflectionText: text
+            });
+
+            if (result) {
+                // 保存成功后，锁死文本框，恢复只读模式
+                reflectionText.setAttribute('readonly', 'true');
+                
+                // 按钮状态切回
+                saveReflectionBtn.classList.add('hidden');
+                editReflectionBtn.classList.remove('hidden');
+            }
+        });
+
+
+        // ==========================================
+        // 6. 番茄钟与热力图 (Pomodoro & Heatmaps)
+        // ==========================================
+        // 番茄钟核心逻辑保持本地运行，专注结束后推给后端
+        let timerInterval;
+        let workDuration = 25, breakDuration = 5, timeLeft = 25 * 60; 
+        let isWorkMode = true, isRunning = false;
+
+        const timerDisplay = document.getElementById('timerDisplay');
+        const timerMode = document.getElementById('timerMode');
+
+        function updateTimerDisplay() {
+            const m = Math.floor(timeLeft / 60).toString().padStart(2, '0');
+            const s = (timeLeft % 60).toString().padStart(2, '0');
+            timerDisplay.textContent = `${m}:${s}`;
+        }
+
+        function startTimer() {
+            if (isRunning) return;
+            isRunning = true; timerDisplay.classList.add('active');
+            timerInterval = setInterval(() => {
+                timeLeft--; updateTimerDisplay();
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval); isRunning = false; timerDisplay.classList.remove('active');
+                    switchMode();
+                }
+            }, 1000);
+        }
+
+        function pauseTimer() { clearInterval(timerInterval); isRunning = false; timerDisplay.classList.remove('active'); }
+
+        function resetTimer() {
+            clearInterval(timerInterval); isRunning = false; timerDisplay.classList.remove('active');
+            timeLeft = isWorkMode ? workDuration * 60 : breakDuration * 60; updateTimerDisplay();
+        }
+
+        function switchMode() {
+            if (isWorkMode) logFocusTimeAPI(); // 工作时间结束，记录到后端
+            isWorkMode = !isWorkMode;
+            timeLeft = isWorkMode ? workDuration * 60 : breakDuration * 60;
+            timerMode.textContent = isWorkMode ? 'Work Mode' : 'Break Mode';
+            updateTimerDisplay();
+        }
+
+        // [API 接入] 记录番茄钟时长
+        async function logFocusTimeAPI() {
+            await apiCall('/activity/focus', 'POST', {
+                recordDate: getTodayStr(),
+                durationMinutes: workDuration
+            });
+            loadHeatmaps(); // 刷新专注热力图
+        }
+
+        // [API 接入] 加载并渲染两个热力图
+        async function loadHeatmaps() {
+            const year = new Date().getFullYear(); // 动态获取当前年份
+            const activityRes = await apiCall(`/activity/heatmap?year=${year}`);
+            if (activityRes) renderHeatmapDOM('heatmapContainer', activityRes.heatmapData, year, 'activity');
+            
+            const focusRes = await apiCall(`/activity/focus-heatmap?year=${year}`);
+            if (focusRes) renderHeatmapDOM('focusHeatmapContainer', focusRes.heatmapData, year, 'focus');
+        }
+
+        // 统一提取的 GitHub 风格热力图渲染器
+        // dataMap: {"2026-02-14": 5} 数据对象
+        // mode: 'activity' (打卡频次) 或 'focus' (专注分钟数)
+        function renderHeatmapDOM(containerId, dataMap, year, mode) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            container.innerHTML = '';
+
+            const startDate = new Date(year, 0, 1);
+            startDate.setDate(startDate.getDate() - startDate.getDay()); // 退回到最近的周日
+            const endDate = new Date(year, 11, 31);
+            endDate.setDate(endDate.getDate() + (6 - endDate.getDay())); // 进到周末
+
+            const weeks = [];
+            let current = new Date(startDate);
+            while (current <= endDate) {
+                const week = [];
+                for (let i = 0; i < 7; i++) {
+                    const dateStr = current.toISOString().split('T')[0];
+                    const rawValue = dataMap[dateStr] || 0; // 从 API 数据字典中取值
+                    
+                    let intensity = 0, titleDesc = '';
+                    if (mode === 'activity') {
+                        if (rawValue > 0) intensity = 1;
+                        if (rawValue >= 3) intensity = 2;
+                        if (rawValue >= 6) intensity = 3;
+                        if (rawValue >= 10) intensity = 4;
+                        titleDesc = `${rawValue} 个任务`;
+                    } else if (mode === 'focus') {
+                        const hours = rawValue / 60;
+                        if (hours > 0) intensity = 1;
+                        if (hours >= 2) intensity = 2;
+                        if (hours >= 4) intensity = 3;
+                        if (hours >= 6) intensity = 4;
+                        titleDesc = `${hours.toFixed(1)} 小时专注`;
+                    }
+                    
+                    week.push({ date: new Date(current), dateStr, intensity, titleDesc });
+                    current.setDate(current.getDate() + 1);
+                }
+                weeks.push(week);
+            }
+
+            // 构造 DOM
+            const heatmapDiv = document.createElement('div'); heatmapDiv.className = 'github-heatmap';
+            
+            // 月份头
+            const monthsDiv = document.createElement('div'); monthsDiv.className = 'heatmap-months';
+            let lastMonth = -1;
+            weeks.forEach((w, i) => {
+                const hasNewMonth = w.some(d => d.date.getDate() === 1);
+                if (hasNewMonth || (i === 0 && lastMonth === -1)) {
+                    const displayDate = hasNewMonth ? w.find(d => d.date.getDate() === 1).date : w[0].date;
+                    const label = document.createElement('span');
+                    label.textContent = displayDate.toLocaleDateString('en-US', { month: 'short' });
+                    label.style.position = 'absolute'; label.style.left = (i * 19) + 'px';
+                    monthsDiv.appendChild(label); lastMonth = displayDate.getMonth();
+                }
+            });
+            heatmapDiv.appendChild(monthsDiv);
+
+            // 主体
+            const bodyDiv = document.createElement('div'); bodyDiv.className = 'heatmap-body';
+            const daysDiv = document.createElement('div'); daysDiv.className = 'heatmap-days';
+            ['Mon', 'Wed', 'Fri'].forEach((day, i) => {
+                const lbl = document.createElement('span'); lbl.textContent = day;
+                lbl.style.lineHeight = i === 0 ? '11px' : '22px'; daysDiv.appendChild(lbl);
+            });
+            bodyDiv.appendChild(daysDiv);
+
+            const gridDiv = document.createElement('div'); gridDiv.className = 'heatmap-grid';
+            weeks.forEach(w => {
+                const weekDiv = document.createElement('div'); weekDiv.className = 'heatmap-week';
+                w.forEach(d => {
+                    const cell = document.createElement('div');
+                    cell.className = `heatmap-cell ${d.intensity > 0 ? 'intensity-' + d.intensity : ''}`;
+                    cell.title = `${d.dateStr}: ${d.titleDesc}`;
+                    weekDiv.appendChild(cell);
+                });
+                gridDiv.appendChild(weekDiv);
+            });
+            bodyDiv.appendChild(gridDiv);
+            heatmapDiv.appendChild(bodyDiv);
+            container.appendChild(heatmapDiv);
+        }
+
+        // 番茄钟设置持久化
+        document.getElementById('startBtn').addEventListener('click', startTimer);
+        document.getElementById('pauseBtn').addEventListener('click', pauseTimer);
+        document.getElementById('resetBtn').addEventListener('click', resetTimer);
+        
+        function loadTimerSettings() {
+            const s = JSON.parse(localStorage.getItem('plannerTimerSettings')) || {};
+            workDuration = s.workDuration || 25; breakDuration = s.breakDuration || 5;
+            document.getElementById('workDurationInput').value = workDuration;
+            document.getElementById('breakDurationInput').value = breakDuration;
+            timeLeft = isWorkMode ? workDuration * 60 : breakDuration * 60; updateTimerDisplay();
+        }
+        document.getElementById('settingsToggle').addEventListener('click', () => document.getElementById('timerSettings').classList.toggle('hidden'));
+        ['workDurationInput', 'breakDurationInput'].forEach(id => {
+            document.getElementById(id).addEventListener('change', () => {
+                workDuration = parseInt(document.getElementById('workDurationInput').value) || 25;
+                breakDuration = parseInt(document.getElementById('breakDurationInput').value) || 5;
+                localStorage.setItem('plannerTimerSettings', JSON.stringify({ workDuration, breakDuration }));
+                if (!isRunning) { timeLeft = isWorkMode ? workDuration * 60 : breakDuration * 60; updateTimerDisplay(); }
+            });
+        });
+
+
+        // ==========================================
+        // 7. 项目全局初始化
+        // ==========================================
+        document.addEventListener('DOMContentLoaded', () => {
+            loadTimerSettings();
+            
+            // 核心并发加载 API 数据
+            loadPlans();
+            loadTasks();
+            loadReflection();
+            loadHeatmaps();
+        });
+        // [交互逻辑] 退出登录
+        function handleLogout() {
+            showModal('确认退出', '确定要退出登录吗？', () => {
+                localStorage.removeItem('jwt_token'); // 撕毁门禁卡
+                window.location.href = 'page_login.html';  // 滚回登录页
+            });
+        }
+    </script>
+</th:block>
+</th:block>

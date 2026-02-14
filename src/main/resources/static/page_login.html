@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录 - Minimalist Planner</title>
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.14/dist/full.min.css" rel="stylesheet" type="text/css"/>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* 复用主页的极简设计 Token */
+        :root {
+            --mono-white: oklch(100% 0 0);
+            --mono-50: oklch(98% 0 0);
+            --mono-200: oklch(88% 0 0);
+            --mono-400: oklch(62% 0 0);
+            --mono-900: oklch(8% 0 0);
+            --bg-primary: var(--mono-white);
+            --text-primary: var(--mono-900);
+            --text-secondary: oklch(38% 0 0);
+            --font-system: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            font-family: var(--font-system);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-image: radial-gradient(circle, var(--mono-200) 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+
+        .auth-card {
+            background: var(--bg-primary);
+            width: 100%;
+            max-width: 400px;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        .input-minimalist {
+            background: var(--mono-50);
+            border: 1px solid transparent;
+            border-radius: 8px;
+            padding: 12px 16px;
+            font-size: 0.875rem;
+            width: 100%;
+            margin-bottom: 16px;
+            transition: all 0.2s ease;
+        }
+        .input-minimalist:focus {
+            outline: none;
+            background: var(--bg-primary);
+            border-color: var(--mono-400);
+            box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.05);
+        }
+
+        /* 给带有小眼睛的输入框腾出右侧空间 */
+        .input-with-icon {
+            padding-right: 40px;
+            margin-bottom: 0; /* 让外层的 relative div 接管底部间距 */
+        }
+
+        /* 小眼睛按钮统一样式 */
+        .eye-btn {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: color 0.2s;
+            background: none;
+            border: none;
+            padding: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            outline: none;
+        }
+        .eye-btn:hover { color: var(--mono-900); }
+
+        .btn-primary {
+            background: var(--mono-900);
+            color: var(--mono-white);
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+        .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+        .btn-primary:active { transform: scale(0.98); }
+
+        .toggle-link {
+            display: block;
+            text-align: center;
+            margin-top: 16px;
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+        }
+        .toggle-link:hover { color: var(--mono-900); text-decoration: underline; }
+
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* ===== CUSTOM MODAL ===== */
+        .custom-modal {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex; align-items: center; justify-content: center;
+            z-index: 1000;
+        }
+        .custom-modal.hidden { display: none; }
+        .custom-modal-content {
+            background: var(--bg-primary);
+            border-radius: 12px;
+            padding: 32px;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: fadeInUp 0.3s ease-out;
+        }
+        .custom-modal-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: var(--text-primary);
+        }
+        .custom-modal-body {
+            margin-bottom: 24px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+        .custom-modal-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+        }
+        .modal-btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: none;
+        }
+        .modal-btn-ghost {
+            background: var(--mono-50);
+            color: var(--text-primary);
+        }
+        .modal-btn-ghost:hover {
+            background: var(--mono-200);
+        }
+        .modal-btn-primary {
+            background: var(--mono-900);
+            color: var(--mono-white);
+        }
+        .modal-btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 自定义弹窗 -->
+    <div id="customModal" class="custom-modal hidden">
+        <div class="custom-modal-content">
+            <div class="custom-modal-title" id="modalTitle">提示</div>
+            <div class="custom-modal-body" id="modalBody"></div>
+            <div class="custom-modal-actions">
+                <button class="modal-btn modal-btn-primary" id="modalConfirmBtn">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="auth-card" id="loginBox">
+        <h1 class="text-3xl font-light mb-2 text-center tracking-tight">Welcome Back</h1>
+        <p class="text-sm text-center mb-8" style="color: var(--text-secondary);">Sign in to your minimalist planner</p>
+        
+        <input type="text" id="loginUsername" class="input-minimalist" placeholder="用户名 (Username)">
+        
+        <div class="relative mb-4">
+            <input type="password" id="loginPassword" class="input-minimalist input-with-icon" placeholder="密码 (Password)">
+            <button class="eye-btn" type="button" onclick="togglePassword('loginPassword', this)">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                    <line x1="1" y1="1" x2="23" y2="23"></line>
+                </svg>
+            </button>
+        </div>
+        
+        <button class="btn-primary" onclick="handleLogin()">Sign In</button>
+        <span class="toggle-link" onclick="toggleView('register')">没有账号？点击注册 (Create account)</span>
+    </div>
+
+    <div class="auth-card hidden" id="registerBox">
+        <h1 class="text-3xl font-light mb-2 text-center tracking-tight">Join Us</h1>
+        <p class="text-sm text-center mb-8" style="color: var(--text-secondary);">Start organizing your life today</p>
+        
+        <input type="text" id="regUsername" class="input-minimalist" placeholder="用户名 (必填)">
+        
+        <div class="relative mb-4">
+            <input type="password" id="regPassword" class="input-minimalist input-with-icon" placeholder="密码 (必填)">
+            <button class="eye-btn" type="button" onclick="togglePassword('regPassword', this)">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                    <line x1="1" y1="1" x2="23" y2="23"></line>
+                </svg>
+            </button>
+        </div>
+
+        <input type="text" id="regNickname" class="input-minimalist" placeholder="昵称 (必填)">
+        <input type="email" id="regEmail" class="input-minimalist" placeholder="邮箱 (可选)">
+        
+        <button class="btn-primary" onclick="handleRegister()">Sign Up</button>
+        <span class="toggle-link" onclick="toggleView('login')">已有账号？返回登录 (Back to login)</span>
+    </div>
+
+    <script>
+        // ⚠️ 确保与你后端的实际地址和接口前缀一致
+        const BASE_URL = 'http://localhost:8080';
+
+        // ===== 自定义弹窗函数 =====
+        function showModal(title, message) {
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalBody').textContent = message;
+            document.getElementById('customModal').classList.remove('hidden');
+        }
+
+        function hideModal() {
+            document.getElementById('customModal').classList.add('hidden');
+        }
+
+        document.getElementById('modalConfirmBtn').addEventListener('click', hideModal);
+        document.getElementById('customModal').addEventListener('click', (e) => {
+            if (e.target.id === 'customModal') hideModal();
+        });
+
+        // 切换密码可见性功能
+        function togglePassword(inputId, btnElement) {
+            const input = document.getElementById(inputId);
+            if (input.type === 'password') {
+                input.type = 'text';
+                // 替换为睁眼图标
+                btnElement.innerHTML = `
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                        <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                `;
+            } else {
+                input.type = 'password';
+                // 替换回闭眼图标
+                btnElement.innerHTML = `
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                        <line x1="1" y1="1" x2="23" y2="23"></line>
+                    </svg>
+                `;
+            }
+        }
+
+        // 切换登录/注册视图
+        function toggleView(view) {
+            if (view === 'register') {
+                document.getElementById('loginBox').classList.add('hidden');
+                document.getElementById('registerBox').classList.remove('hidden');
+            } else {
+                document.getElementById('registerBox').classList.add('hidden');
+                document.getElementById('loginBox').classList.remove('hidden');
+            }
+        }
+
+        // 核心请求封装
+        async function authApiCall(endpoint, data) {
+            try {
+                const response = await fetch(`${BASE_URL}${endpoint}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const result = await response.json();
+                
+                if (result.code !== 0 && result.code !== 200) {
+                    showModal('错误', result.message || '操作失败，请检查输入信息');
+                    return null;
+                }
+                return result.data;
+            } catch (error) {
+                console.error('网络请求失败:', error);
+                showModal('连接失败', '服务器未响应，请检查后端服务是否启动。');
+                return null;
+            }
+        }
+
+        // 处理登录逻辑
+        async function handleLogin() {
+            const username = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value.trim();
+
+            if (!username || !password) return showModal('提示', '请输入用户名和密码');
+
+            // 对应接口文档: POST /user/login
+            const data = await authApiCall('/user/login', { username, password });
+            
+            if (data && data.token) {
+                // 登录成功！将 Token 存入小本本
+                localStorage.setItem('jwt_token', data.token);
+                // 跳转到主看版页面
+                window.location.href = 'page_planner_pro.html';
+            }
+        }
+
+        // 处理注册逻辑
+        async function handleRegister() {
+            const username = document.getElementById('regUsername').value.trim();
+            const password = document.getElementById('regPassword').value.trim();
+            const nickname = document.getElementById('regNickname').value.trim();
+            const email = document.getElementById('regEmail').value.trim();
+
+            if (!username || !password || !nickname) return showModal('提示', '请填写必填项');
+
+            // 对应接口文档: POST /user/register
+            const data = await authApiCall('/user/register', { username, password, nickname, email });
+            
+            if (data) {
+                showModal('成功', '注册成功！请登录。');
+                toggleView('login');
+                // 自动填充刚才注册的用户名
+                document.getElementById('loginUsername').value = username;
+                document.getElementById('loginPassword').value = '';
+            }
+        }
+    </script>
+</body>
+</html>
